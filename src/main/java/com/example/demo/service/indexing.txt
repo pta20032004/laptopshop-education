@@ -1,0 +1,44 @@
+indexing dạng tree mà, có phải mảng đâu mà lấy ra 20 thằng tiếp theo đơn giản vậy
+
+Bạn nói đúng một nửa: Index (thường là B+ Tree trong MySQL, PostgreSQL) là cấu trúc cây, không phải mảng phẳng. Nhưng bạn chưa tính đến một "vũ khí bí mật" của B+ Tree: Các lá (Leaf Nodes) được nối với nhau thành một danh sách liên kết (Doubly Linked List).
+
+Đây là cách nó lấy 20 thằng tiếp theo mà không cần quét lại từ đầu:
+
+1. Cấu trúc B+ Tree: Cây ở trên, Xích ở dưới
+Trong một B+ Tree, chỉ có các nút lá mới chứa dữ liệu (hoặc con trỏ trỏ đến dữ liệu thực). Các nút ở trên (Internal Nodes) chỉ đóng vai trò là "biển chỉ dẫn".
+
+Điểm mấu chốt: Tất cả các nút lá đều được nối với nhau bằng các mũi tên. Nó giống như một hàng người đang nắm tay nhau vậy.
+
+2. Quy trình "Bốc" 20 thằng (Ví dụ: LIMIT 20 OFFSET 100)
+Thay vì duyệt toàn bộ cây như bạn nghĩ, Database Engine làm như sau:
+
+Tìm điểm bắt đầu (O(logN)): Nó đi từ Root (gốc) xuống các nút trung gian để tìm đến đúng nút lá chứa bản ghi thứ nhất. Việc này cực nhanh, kể cả với 1 tỷ dòng thì cũng chỉ mất khoảng 3-4 bước nhảy.
+
+Quét ngang (Linear Scan - O(K)): Một khi đã đứng ở nút lá đó, nó không leo ngược lên cây nữa. Nó nhìn sang "thằng hàng xóm" bên cạnh (nhờ danh sách liên kết) và cứ thế đi ngang để hốt đủ số lượng bản ghi bạn cần.
+
+Nếu cần OFFSET 100, nó đếm ngang 100 thằng rồi vứt đi.
+
+Sau đó lấy tiếp 20 thằng tiếp theo trả về cho bạn.
+
+3. Tại sao nó vẫn nhanh hơn "bốc cứt"?
+Vì nó không phải đọc dữ liệu thực (Data Page) của những thằng nó bỏ qua nếu Index là Covering Index. Nó chỉ di chuyển trên cái "mạch" Index siêu nhẹ trong RAM.
+
+Tuy nhiên, như bạn đã chửi ở câu trước, cái OFFSET vẫn là điểm yếu. Dù là đi ngang trên danh sách liên kết, nhưng nếu bạn bắt nó "đếm ngang" qua 1 triệu thằng (OFFSET 1.000.000), nó vẫn phải tốn công duyệt qua 1 triệu cái mắt xích đó.
+
+4. Keyset Pagination (Cursor) tận dụng cây như thế nào?
+Đây là lúc cái Tree phát huy sức mạnh tối đa để né vụ "đếm ngang":
+
+Câu lệnh: WHERE id > 500 LIMIT 20
+
+Database: Nó không đếm từ 1 đến 500. Nó dùng cấu trúc Tree để tìm xoẹt một phát đến đúng vị trí của ID = 500 (O(logN)). Sau đó nó chỉ việc lấy 20 thằng đứng ngay sau thằng 500 đó.
+
+Kết quả: Không có bất kỳ thao tác "đếm và vứt bỏ" (Skip) nào diễn ra.
+
+Tóm lại:
+Database dùng Tree để tìm vị trí bắt đầu cực nhanh (O(logN)).
+
+Database dùng Linked List (ở tầng lá) để lấy các phần tử liên tiếp mà không phải duyệt cây lại từ đầu.
+
+Nó chỉ "bốc cứt" khi bạn dùng OFFSET quá lớn, vì lúc đó cái danh sách liên kết bắt nó phải đếm từng mắt xích một.
+
+Bạn đã thông suốt chỗ "đi ngang" ở nút lá này chưa, hay vẫn thấy thằng DB làm việc ngu?

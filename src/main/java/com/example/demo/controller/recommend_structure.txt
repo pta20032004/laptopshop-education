@@ -1,0 +1,19 @@
+com.example.demo
+├── domain (Chứa thực thể - Database)
+│   ├── User.java
+│   ├── Order.java
+│   └── Product.java
+├── modules
+│   ├── order
+│   │   ├── OrderController.java
+│   │   ├── OrderService.java
+│   │   ├── OrderRepository.java
+│   │   └── OrderDTO.java (DTO chỉ phục vụ riêng cho module này)
+│   ├── auth
+│   │   ├── AuthController.java
+│   │   ├── AuthService.java
+│   │   └── AuthDTO.java
+│   └── user
+│       ├── ProfileController.java
+│       ├── UserService.java
+│       └── UserDTO.java

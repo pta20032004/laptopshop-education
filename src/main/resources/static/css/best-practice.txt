@@ -1,0 +1,28 @@
+src/main/resources/static/css/
+├── base/             <-- (1) Nền móng & Biến
+│   ├── _reset.css    <-- Xóa style mặc định của trình duyệt
+│   ├── _vars.css     <-- Chứa biến màu sắc, font chữ (:root)
+│   └── _typo.css     <-- Cấu hình thẻ h1, h2, p, thẻ a...
+│
+├── layout/           <-- (2) Khung xương (Trùng với html lúc nãy)
+│   ├── _header.css   
+│   ├── _sidebar.css
+│   ├── _footer.css
+│   └── _grid.css     <-- Chia cột, chia lưới
+│
+├── components/       <-- (3) Linh kiện dùng chung
+│   ├── _button.css   <-- Nút bấm
+│   ├── _card.css     <-- Khung thẻ
+│   ├── _modal.css    <-- Popup hiện lên
+│   └── _table.css    <-- Bảng dữ liệu
+│
+├── pages/            <-- (4) Giao diện riêng cho từng trang
+│   ├── _home.css     <-- Chỉ áp dụng cho trang chủ
+│   ├── _login.css    <-- Chỉ áp dụng cho trang login
+│   └── _admin.css    <-- Chỉ áp dụng cho Admin Dashboard
+│
+├── vendors/          <-- (5) Đồ đi mượn (Thư viện ngoài)
+│   ├── bootstrap.min.css
+│   └── fontawesome.css
+│
+└── main.css          <-- (6) TỔNG TƯ LỆNH (Gom tất cả lại)

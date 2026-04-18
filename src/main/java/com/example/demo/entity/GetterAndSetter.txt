@@ -1,0 +1,23 @@
+Bạn đã nói
+thế thì viết @getter, setter làm chó gì nhỉ, để cho @service với @repo dùng à
+
+Gemini đã nói
+Chính xác. Hibernate không cần, nhưng phần còn lại của thế ứng dụng thì cần.
+
+Entity không chỉ sống một mình dưới đáy Database với Hibernate. Khi nó được lôi lên mặt đất (bộ nhớ), nó phải giao tiếp với các tầng khác trong dự án của bạn.
+
+Dưới đây là những thành phần bắt buộc phải dùng đến @Getter và @Setter:
+
+Tầng Service / Business Logic: Đúng như bạn nói. Bạn phải dùng getAge() để kiểm tra xem user có đủ 18 tuổi chưa, hoặc dùng setStatus() để cập nhật trạng thái đơn hàng thành "Đã thanh toán" trước khi gọi repository.save().
+
+Data Transfer Object (DTO) Mapping: Không ai quăng thẳng Entity ra ngoài màn hình Frontend (vừa lộ cấu trúc DB, vừa kẹt vòng lặp vô hạn do quan hệ OneToMany/ManyToMany). Bạn phải chuyển Entity thành DTO. Các công cụ chuyển đổi phổ biến như MapStruct hay ModelMapper sống dựa 100% vào getter của Entity để móc dữ liệu ra và setter của DTO để nhét dữ liệu vào.
+
+Parse JSON (Jackson): Mặc dù không nên trả Entity trực tiếp qua Controller, nhưng nếu bạn làm vậy, thư viện Jackson (mặc định của Spring Boot) sẽ dùng chính các hàm get để dịch object thành chuỗi JSON. Không có getter, API của bạn trả về một cái nịt (object rỗng {}).
+
+Unit Test: Khi viết test, bạn đâu có chạy database thật để cho Hibernate làm phép. Bạn phải tự tay gọi User u = new User() rồi cắm đầu viết hàng tá setter để bơm data giả vào mà test logic.
+
+Tóm lại:
+
+Reflection (của Hibernate): Là "cửa sau" để framework đi đêm với Database, đảm bảo dữ liệu bê lên đặt xuống chính xác 100% không bị logic code phá bĩnh.
+
+Getter/Setter: Là "cửa chính" để code của bạn, đồng nghiệp của bạn, và các thư viện thứ 3 giao tiếp một cách hợp pháp với cái object đó.

@@ -1,0 +1,25 @@
+src/main/resources/templates/
+├── admin/                     <-- Dành cho Ban quản trị
+│   ├── layout/                <-- Khung xương của riêng Admin
+│   │   ├── admin-main.html
+│   │   ├── sidebar.html
+│   │   └── header.html
+│   ├── dashboard.html
+│   └── user-management.html
+│
+├── web/                       <-- Dành cho Khách hàng / Public (Có thể đặt tên là 'user' hoặc 'client')
+│   ├── layout/                <-- Khung xương của riêng Web
+│   │   ├── web-main.html
+│   │   ├── navbar.html
+│   │   └── footer.html
+│   ├── home.html
+│   └── product-detail.html
+│
+├── auth/                      <-- Dành riêng cho Đăng nhập / Đăng ký / Quên mật khẩu
+│   ├── login.html
+│   └── register.html
+│
+└── error/                     <-- [Thư mục đặc biệt] Spring Boot tự động nhận diện
+    ├── 403.html               <-- Lỗi không có quyền (Forbidden)
+    ├── 404.html               <-- Lỗi không tìm thấy trang (Not Found)
+    └── 500.html               <-- Lỗi sập Server

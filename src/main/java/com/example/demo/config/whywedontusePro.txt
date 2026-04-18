@@ -1,0 +1,23 @@
+Gemini đã nói
+Đúng, bạn nói không sai. Nếu chỉ dùng file .properties thì bạn chỉ đang khai báo thông số, chứ không phải lập trình hành vi.
+
+File .properties (hoặc .yml) cực kỳ tiện cho những thứ tĩnh như: tên Database, Port, hay mật khẩu. Nhưng khi đụng đến những thứ "khó nhằn" hơn như đoạn code bạn đưa ở trên, nó bộc lộ 3 điểm yếu chí mạng:
+
+1. Không có Logic (No Control Flow)
+Trong file .java, bạn có thể viết if-else, for, hoặc gọi các hàm xử lý logic.
+
+Ví dụ: Bạn muốn: "Nếu là môi trường Dev thì trỏ Resource vào thư mục A, nếu là Production thì trỏ vào thư mục B".
+
+Trong file .java, bạn viết vài dòng code là xong. Trong .properties, bạn gần như bó tay hoặc phải cấu hình cực kỳ cồng kềnh qua nhiều file khác nhau.
+
+2. Thiếu tính an toàn (Type Safety)
+File .properties bản chất chỉ là các chuỗi ký tự (String).
+
+Nếu bạn gõ nhầm server.port=abcd (lẽ ra phải là số), ứng dụng vẫn khởi động và chỉ lăn đùng ra chết khi nó thực sự cần cái port đó.
+
+Trong file .java, nếu bạn truyền sai kiểu dữ liệu, IDE (như IntelliJ) sẽ báo đỏ lòm ngay lập tức, và bạn không thể biên dịch (compile) được code. Nó ép bạn phải viết đúng ngay từ đầu.
+
+3. Giới hạn của Framework
+Spring và Hibernate chỉ cho phép cấu hình một số thứ cơ bản qua .properties. Những cơ chế phức tạp như Interceptor, Security Filter, hay Custom View Resolver (như trong ảnh của bạn) yêu cầu phải đăng ký các Object (Bean) vào hệ thống.
+Việc "đăng ký" này thực chất là gọi các hàm của Framework, mà file .properties thì không thể "gọi hàm" được.
+

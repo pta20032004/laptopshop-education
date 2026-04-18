@@ -1,0 +1,28 @@
+Với JavaScript (JS), câu chuyện lại hoàn toàn khác. Nếu CSS là "sơn tường, lát gạch" thì JS chính là "đường điện, ống nước" của ngôi nhà.
+
+CSS gom chung lại 1 file lỡ có đè nhau thì cùng lắm là giao diện hơi méo một tí. Nhưng JS mà gom chung không cẩn thận, biến này đè biến kia (Global Scope Pollution) thì click nút không chạy, hoặc gọi nhầm API là toang luôn cả hệ thống.
+
+Vì vậy, kiến trúc thư mục JS thường được tổ chức theo Module (Chức năng) thay vì Giao diện. Dưới đây là Best Practice phổ biến nhất cho dự án Spring Boot + Thymeleaf:
+
+src/main/resources/static/js/
+├── vendors/          <-- (1) Thư viện của thiên hạ
+│   ├── jquery.min.js
+│   ├── chart.min.js
+│   └── sweetalert2.all.min.js
+│
+├── utils/            <-- (2) Đồ nghề dùng chung (Utilities)
+│   ├── formatters.js <-- Chuyên format tiền tệ, ngày tháng
+│   ├── validators.js <-- Chuyên check lỗi email, số điện thoại
+│   └── api.js        <-- Cấu hình Fetch/Axios (gắn token, xử lý lỗi chung)
+│
+├── components/       <-- (3) Logic cho các linh kiện UI
+│   ├── modal.js      <-- Logic đóng/mở popup
+│   ├── sidebar.js    <-- Logic trượt ra/vào của menu
+│   └── datatable.js  <-- Cấu hình bảng dữ liệu dùng chung
+│
+├── pages/            <-- (4) Logic riêng cho từng trang
+│   ├── home.js       <-- Xử lý slide ảnh trang chủ
+│   ├── login.js      <-- Xử lý ấn nút submit đăng nhập
+│   └── dashboard.js  <-- Vẽ biểu đồ doanh thu cho Admin
+│
+└── main.js           <-- (5) TỔNG TƯ LỆNH (Khởi tạo toàn cục)

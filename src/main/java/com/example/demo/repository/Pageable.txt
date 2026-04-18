@@ -1,0 +1,27 @@
+3. Vấn đề về hiệu năng (Deep Pagination)
+Dù chỉ load 10 bản ghi lên Java, nhưng ở dưới Database, với cơ chế OFFSET, nó vẫn phải quét qua toàn bộ các bản ghi đứng trước đó rồi mới vứt đi để lấy đúng phần bạn cần.
+
+Nếu bạn lấy trang 0: Database lấy 10 bản ghi đầu -> Rất nhanh.
+
+Nếu bạn lấy trang 1.000.000: Database phải quét qua 10 triệu bản ghi trước đó, sau đó mới lấy 10 bản ghi tiếp theo -> Rất chậm.
+
+1. Phải có ORDER BY để tạo thứ tự
+Nếu bạn không dùng ORDER BY, Database sẽ trả về dữ liệu theo thứ tự bất kỳ (thường là thứ tự vật lý lúc ghi vào ổ đĩa). Để phân trang có ý nghĩa, bạn bắt buộc phải chỉ định một hoặc nhiều cột để sắp xếp (ví dụ: ORDER BY id hoặc ORDER BY created_at).
+
+Khi có ORDER BY, Database sẽ tạo ra một danh sách đã được sắp xếp (logic hoặc vật lý). Từ danh sách này, khái niệm "vị trí thứ 21" mới tồn tại.
+
+2. Cách Database tìm đến vị trí OFFSET
+Khi bạn chạy lệnh LIMIT 10 OFFSET 20, Database thực hiện các bước sau:
+
+Xác định danh sách: Nó dựa vào Index (nếu có) hoặc quét toàn bộ bảng để sắp xếp dữ liệu theo cột bạn yêu cầu trong ORDER BY.
+
+Đếm và Bỏ qua (Skip): Database bắt đầu con trỏ từ bản ghi đầu tiên của danh sách đã sắp xếp đó. Nó đếm đủ 20 bản ghi đầu tiên nhưng không trả về kết quả cho bạn.
+
+Lấy kết quả: Sau khi đã bỏ qua 20 bản ghi, nó lấy 10 bản ghi tiếp theo (từ 21 đến 30) để trả về cho Java.
+
+3. Tại sao nó biết bản ghi nào là thứ 20 để dừng?
+Database không dựa vào một cột "số thứ tự" có sẵn. Nó dùng bộ đếm tạm thời trong quá trình thực thi truy vấn (Execution Plan).
+
+Nếu cột dùng để ORDER BY đã được đánh Index (B-Tree): Database sẽ duyệt trên cây Index đó. Việc tìm đến vị trí thứ 20 rất nhanh vì dữ liệu trên Index đã được sắp xếp sẵn.
+
+Nếu cột đó không có Index: Database phải load dữ liệu vào bộ nhớ (hoặc file tạm), thực hiện thuật toán sắp xếp (như QuickSort hoặc MergeSort), rồi mới đếm từ đầu để tìm vị trí thứ 20. Đây là lý do tại sao phân trang trên cột không có Index cực kỳ chậm.

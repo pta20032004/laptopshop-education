@@ -1,0 +1,39 @@
+1. Cơ chế Reflection (Phản chiếu)
+Khi bạn thực hiện một câu lệnh truy vấn (ví dụ: repository.findAll()),
+Hibernate nhận được các dòng dữ liệu thô từ Database. 
+Nhiệm vụ của nó là biến các dòng đó thành các Java Object (Entity) mà bạn đã định nghĩa.
+
+Hibernate không dùng từ khóa new theo cách thông thường như chúng ta vẫn làm:
+User user = new User("Gemini", 25);
+
+Thay vào đó, nó sử dụng Java Reflection API. Quy trình diễn ra như sau:
+
+Tìm lớp: Hibernate xác định lớp Entity cần khởi tạo (ví dụ: User.class).
+
+Tạo bản mẫu: Nó gọi phương thức Class.newInstance() hoặc Constructor.newInstance().
+
+Điền dữ liệu: Sau khi đã có cái "khung" Object trống, Hibernate mới dùng các phương thức Setter hoặc truy cập trực tiếp vào Field để đổ dữ liệu từ DB vào.
+Nói chữ "hoặc" ở đây là đang cào bằng hai cơ chế, trong khi thực tế Hibernate phân định điều này cực kỳ rạch ròi qua khái niệm Access Strategy (Chiến lược truy cập). Nó không tự nhiên lúc thì thích dùng Setter, lúc thì thích chọc vào Field.
+
+Việc nó dùng cái gì phụ thuộc 100% vào vị trí bạn đặt annotation @Id:
+
+Trường hợp 1 (Field Access - 99% dự án dùng): Nếu bạn đặt @Id ngay trên khai báo biến private Long id;, Hibernate sẽ tự động áp dụng chế độ Field Access cho toàn bộ Entity. Lúc này, nó bơ hoàn toàn mọi hàm Setter. Nó chọc thẳng vào vùng nhớ private của biến để gán giá trị (như tao đã giải thích ở câu trước).
+
+Trường hợp 2 (Property Access - Rất hiếm dùng): Nếu bạn đặt @Id trên hàm public Long getId(), lúc này Hibernate mới chuyển sang chế độ Property Access. Chỉ khi đó, nó mới ngoan ngoãn gọi các hàm setter (như setName(), setAge()) để đổ dữ liệu vào.
+2. Tại sao phải là "Không tham số" (No-Args)?
+Hãy tưởng tượng Hibernate là một cái máy đúc khuôn tự động:
+
+Nếu bạn có Constructor có tham số, Hibernate sẽ bối rối: "Tôi lấy đâu ra dữ liệu để truyền vào ngay lúc này? Dữ liệu DB tôi còn chưa đọc xong mà!"
+
+Nếu có Constructor không tham số, Hibernate chỉ đơn giản là: "Tạo một cái vỏ rỗng trước đã, chuyện đổ nước (dữ liệu) vào tính sau."
+
+Lưu ý về Access Modifier:
+Hibernate không yêu cầu Constructor này phải là public. Bạn có thể để là protected để ngăn các lớp khác trong dự án khởi tạo bừa bãi một Object rỗng, 
+nhưng vẫn cho phép Hibernate "lách luật" để truy cập vào.
+
+
+3. Proxy và Lazy Loading
+Hibernate sử dụng một kỹ thuật gọi là Runtime Proxies. Để hỗ trợ việc Lazy Loading (chỉ tải dữ liệu khi cần), Hibernate tạo ra một lớp con giả (Proxy) của Entity ngay khi ứng dụng khởi động.
+
+Để tạo được lớp con này một cách linh hoạt mà không cần quan tâm đến logic nghiệp vụ của bạn, 
+Hibernate bắt buộc phải dựa vào Constructor mặc định để đảm bảo việc khởi tạo luôn thành công và đồng nhất.

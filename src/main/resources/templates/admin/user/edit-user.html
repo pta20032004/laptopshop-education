@@ -1,0 +1,174 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="admin/layout/main-layout"
+>
+  <head>
+    <title layout:fragment="title">Chỉnh sửa người dùng</title>
+  </head>
+
+  <body>
+    <div layout:fragment="content">
+      <div class="container-fluid px-0">
+        <div class="d-sm-flex align-items-center justify-content-between mb-4">
+          <h1 class="h4 mb-0 text-gray-800 fw-bold">Chỉnh sửa người dùng</h1>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item">
+                <a th:href="@{/admin}" class="text-decoration-none"
+                  >Dashboard</a
+                >
+              </li>
+              <li class="breadcrumb-item">
+                <a th:href="@{/admin/users}" class="text-decoration-none"
+                  >Người dùng</a
+                >
+              </li>
+              <li class="breadcrumb-item active" aria-current="page">
+                Chỉnh sửa
+              </li>
+            </ol>
+          </nav>
+        </div>
+
+        <div
+          th:if="${param.message}"
+          class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm"
+          role="alert"
+        >
+          <i class="bi bi-check-circle-fill me-2"></i> Tải ảnh lên thành công!
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <div class="row">
+          <div class="col-xl-4 col-lg-5 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-header bg-white py-3 border-bottom-0">
+                <h5 class="card-title mb-0 fw-semibold text-primary">
+                  Ảnh đại diện
+                </h5>
+              </div>
+              <div
+                class="card-body text-center d-flex flex-column align-items-center justify-content-center"
+              >
+                <div
+                  class="avatar-wrapper mb-4 rounded-circle overflow-hidden border border-2 border-primary border-opacity-25"
+                  style="width: 150px; height: 150px"
+                >
+                  <img
+                    th:if="${user.avatar != null}"
+                    th:src="@{'/images/' + ${user.avatar}}"
+                    alt="Avatar"
+                    class="w-100 h-100 object-fit-cover"
+                  />
+                  <div
+                    th:unless="${user.avatar != null}"
+                    class="bg-primary bg-opacity-10 text-primary w-100 h-100 d-flex align-items-center justify-content-center"
+                    style="font-size: 4rem"
+                  >
+                    <i class="bi bi-person-fill"></i>
+                  </div>
+                </div>
+
+                <form
+                  th:action="@{/admin/users/upload/images/{id}(id=${user.id})}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="w-100"
+                >
+                  <div class="mb-3">
+                    <input
+                      class="form-control form-control-sm rounded-pill"
+                      type="file"
+                      name="file"
+                      accept="image/*"
+                      required
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    class="btn btn-outline-primary rounded-pill px-4 btn-sm"
+                  >
+                    <i class="bi bi-upload me-2"></i>Tải ảnh lên
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-8 col-lg-7 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-header bg-white py-3 border-bottom-0">
+                <h5 class="card-title mb-0 fw-semibold text-primary">
+                  Thông tin chi tiết
+                </h5>
+              </div>
+              <div class="card-body">
+                <form
+                  th:action="@{/admin/users/edit/{id}(id=${user.id})}"
+                  method="post"
+                >
+                  <div class="mb-3">
+                    <label
+                      for="fullName"
+                      class="form-label fw-medium text-muted small mb-1"
+                      >Họ và tên <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control rounded-3"
+                      id="fullName"
+                      name="fullName"
+                      th:value="${user.fullName}"
+                      placeholder="Nhập họ và tên..."
+                      required
+                    />
+                  </div>
+
+                  <div class="mb-4">
+                    <label
+                      for="address"
+                      class="form-label fw-medium text-muted small mb-1"
+                      >Địa chỉ</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control rounded-3"
+                      id="address"
+                      name="address"
+                      th:value="${user.address}"
+                      placeholder="Nhập địa chỉ của bạn..."
+                    />
+                  </div>
+
+                  <hr class="border-light" />
+
+                  <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a
+                      th:href="@{/admin/users}"
+                      class="btn btn-light rounded-pill px-4"
+                    >
+                      Hủy bỏ
+                    </a>
+                    <button
+                      type="submit"
+                      class="btn btn-primary rounded-pill px-4 shadow-sm"
+                    >
+                      <i class="bi bi-save me-2"></i>Lưu thay đổi
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

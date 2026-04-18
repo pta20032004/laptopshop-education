@@ -1,0 +1,28 @@
+/* ==============================================================
+   TỔNG TƯ LỆNH - CSS CHÍNH CỦA HỆ THỐNG
+   Sử dụng @import để gọi các file CSS module.
+   Lưu ý: Thứ tự import rất quan trọng (ưu tiên từ trên xuống dưới)
+   ============================================================== */
+
+/* 1. Nền móng & Biến */
+@import url('base/_vars.css');
+@import url('base/_reset.css');
+@import url('base/_typo.css');
+
+/* 2. Thư viện ngoài (Vendors) 
+   (Thường Bootstrap nên đặt lên đầu để file tự viết có thể ghi đè) */
+@import url('vendors/bootstrap.min.css'); 
+/* @import url('vendors/fontawesome.css'); */
+
+/* 3. Layout (Khung xương) */
+@import url('layout/_header.css');
+@import url('layout/_sidebar.css');
+@import url('layout/_footer.css');
+
+/* 4. Linh kiện dùng chung (Components) */
+@import url('components/_button.css');
+@import url('components/_card.css');
+@import url('components/_table.css');
+
+/* 5. Giao diện riêng cho trang (Pages) */
+@import url('pages/_admin.css');

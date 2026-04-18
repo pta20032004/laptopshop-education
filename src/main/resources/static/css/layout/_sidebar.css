@@ -1,0 +1,37 @@
+/* ==============================================================
+   Layout: Admin Sidebar Custom Styles
+   ============================================================== */
+
+/* Tạo hiệu ứng đổ bóng nhẹ để tách biệt với phần nội dung chính */
+aside {
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 1020;
+}
+
+/* Hiệu ứng mượt mà khi hover vào các link trong menu */
+aside .nav-link {
+    border-radius: 8px; /* Bo góc mềm mại */
+    transition: all 0.2s ease-in-out;
+    padding: 10px 15px;
+    color: rgba(255, 255, 255, 0.8) !important; /* Hơi mờ khi chưa active */
+}
+
+/* Khi di chuột vào link */
+aside .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff !important;
+    transform: translateX(5px); /* Dịch nhẹ sang phải */
+}
+
+/* Trạng thái Active (Trang đang chọn) */
+aside .nav-pills .nav-link.active {
+    background-color: #0d6efd; /* Màu xanh đặc trưng của Admin */
+    color: #ffffff !important;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(13, 110, 253, 0.3);
+}
+
+/* Đường kẻ ngang (hr) trong sidebar cho mờ bớt */
+aside hr {
+    border-color: rgba(255, 255, 255, 0.2);
+}
